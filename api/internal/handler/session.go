@@ -270,6 +270,9 @@ func (h *Handler) currentUser(r *http.Request) (*models.User, *models.Session, e
 	if err := h.db.NewSelect().Model(&u).Where("id = ?", s.UserID).Scan(r.Context()); err != nil {
 		return nil, nil, err
 	}
+	if u.Disabled {
+		return nil, nil, sql.ErrNoRows
+	}
 	return &u, &s, nil
 }
 
@@ -605,6 +608,16 @@ func (h *Handler) handleSessionLogin(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusUnauthorized, "session.invalid_credentials", "账号或密码错误")
 		return
 	}
+	if found && u.Disabled {
+		h.logEvent(r, 0, &models.Event{
+			Type:     "login.failed",
+			Summary:  "停用账号尝试登录",
+			Metadata: map[string]string{"login": login},
+		})
+		h.audit(r, "failure", "auth", "password_login", u.ID, "账号已停用")
+		fail(w, r, http.StatusForbidden, "session.account_disabled", "账号已被停用，请联系管理员")
+		return
+	}
 
 	// 双因素认证：已启用时先发 MFA 挑战，不直接登录。
 	// 例外：当前设备已被标记为可信且在有效期内 → 跳过二次验证，
@@ -796,7 +809,7 @@ func (h *Handler) logEvent(r *http.Request, userID int64, e *models.Event) {
 var securityEventPrefixes = []string{
 	"login.", "session.", "signup.", "password.", "mfa.", "email.",
 	"oauth.", "account.", "passkey.", "phone.", "step_up.", "reauth.",
-	"device_auth.", "avatar.", "timezone.",
+	"device_auth.", "avatar.", "timezone.", "sso.",
 }
 
 // isSecurityEvent 判断事件类型是否属于登录/安全类。

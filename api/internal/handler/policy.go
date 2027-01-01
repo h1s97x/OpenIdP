@@ -182,6 +182,22 @@ func (h *Handler) publicProviders(ctx context.Context) []map[string]any {
 			"providerType": p.ProviderType,
 		})
 	}
+	if cfg := h.loadExternalIdP(); h.externalIdPReady(cfg) {
+		displayName := strings.TrimSpace(h.cfg.UpstreamIdPDisplayName)
+		if displayName == "" {
+			displayName = strings.TrimSpace(cfg.DisplayName)
+		}
+		if displayName == "" {
+			displayName = "企业 SSO 登录"
+		}
+		logo, _ := sanitizeAssetURL(cfg.LogoURL)
+		out = append(out, map[string]any{
+			"name":         "external-idp",
+			"displayName":  displayName,
+			"logoUrl":      logo,
+			"providerType": externalIdPProviderType,
+		})
+	}
 	return out
 }
 

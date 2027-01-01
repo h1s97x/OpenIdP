@@ -30,8 +30,10 @@ type User struct {
 	PhoneVerified bool      `bun:"phone_verified,default:false" json:"phoneVerified"`
 	Address       string    `bun:"address" json:"address,omitempty"`
 	IsAdmin       bool      `bun:"is_admin,default:false" json:"isAdmin"`
-	CreatedAt     time.Time `bun:"created_at," json:"createdAt"`
-	UpdatedAt     time.Time `bun:"updated_at," json:"updatedAt"`
+	// Disabled 表示账号已被管理员停用：停用账号不可登录（含上游 SSO 联邦登录）。
+	Disabled  bool      `bun:"disabled,default:false" json:"disabled"`
+	CreatedAt time.Time `bun:"created_at," json:"createdAt"`
+	UpdatedAt time.Time `bun:"updated_at," json:"updatedAt"`
 }
 
 // Session is a logged-in browser session.
@@ -763,4 +765,67 @@ type SmsSetting struct {
 	CustomSecret  string `bun:"custom_secret" json:"-"`
 
 	UpdatedAt time.Time `bun:"updated_at," json:"updatedAt"`
+}
+
+// ExternalIdP 是「企业 SSO」上游 OIDC IdP 配置（单行，id=1）。
+// OpenIdP 作为 SSO broker：用户在这里登录后，再以标准 OIDC 授权给下游应用。
+type ExternalIdP struct {
+	bun.BaseModel `bun:"table:external_idps,alias:eidp"`
+
+	ID          int64  `bun:"id,pk,autoincrement" json:"id"`
+	Enabled     bool   `bun:"enabled,default:false" json:"enabled"`
+	DisplayName string `bun:"display_name" json:"displayName"`
+	LogoURL     string `bun:"logo_url" json:"logoUrl"`
+	// IssuerURL 可以是 issuer 基址（自动拼接 /.well-known/openid-configuration），
+	// 也可以直接填写完整的 discovery 文档地址。
+	IssuerURL string `bun:"issuer_url" json:"issuerUrl"`
+	ClientID  string `bun:"client_id" json:"clientId"`
+	// ClientSecret 经 appcrypto 加密存储，JSON 不输出。
+	ClientSecret string `bun:"client_secret" json:"-"`
+	// AuthMethod: client_secret_post（默认）| client_secret_basic。
+	AuthMethod   string   `bun:"auth_method" json:"authMethod"`
+	Scopes       []string `bun:"scopes,type:json" json:"scopes"`
+	UsernameClaim string   `bun:"username_claim" json:"usernameClaim"`
+	EmailClaim    string   `bun:"email_claim" json:"emailClaim"`
+	NameClaim     string   `bun:"name_claim" json:"nameClaim"`
+	GroupsClaim   string   `bun:"groups_claim" json:"groupsClaim"`
+	// AutoProvision 控制上游用户未匹配到本地用户时是否自动建号。
+	AutoProvision bool      `bun:"auto_provision,notnull" json:"autoProvision"`
+	UseProxy      bool      `bun:"use_proxy,default:false" json:"useProxy"`
+	CreatedAt     time.Time `bun:"created_at," json:"createdAt"`
+	UpdatedAt     time.Time `bun:"updated_at," json:"updatedAt"`
+}
+
+// Group 是本地权限组（给下游应用按组授权用，不做完整 RBAC）。
+type Group struct {
+	bun.BaseModel `bun:"table:groups,alias:grp"`
+
+	ID          int64     `bun:"id,pk,autoincrement" json:"id"`
+	Name        string    `bun:"name,unique,notnull" json:"name"`
+	DisplayName string    `bun:"display_name" json:"displayName"`
+	Description string    `bun:"description" json:"description"`
+	CreatedAt   time.Time `bun:"created_at," json:"createdAt"`
+	UpdatedAt   time.Time `bun:"updated_at," json:"updatedAt"`
+}
+
+// GroupMember 是用户与权限组的成员关系。
+type GroupMember struct {
+	bun.BaseModel `bun:"table:group_members,alias:gm"`
+
+	ID        int64     `bun:"id,pk,autoincrement" json:"id"`
+	GroupID   int64     `bun:"group_id,notnull" json:"groupId"`
+	UserID    int64     `bun:"user_id,notnull" json:"userId"`
+	CreatedAt time.Time `bun:"created_at," json:"createdAt"`
+}
+
+// GroupRoleMapping 是「某应用下把本地组映射为应用角色」的可选配置。
+// 未配置映射的组在下发 claims 时直接使用组名。
+type GroupRoleMapping struct {
+	bun.BaseModel `bun:"table:group_role_mappings,alias:grm"`
+
+	ID        int64     `bun:"id,pk,autoincrement" json:"id"`
+	GroupID   int64     `bun:"group_id,notnull" json:"groupId"`
+	ClientID  string    `bun:"client_id,notnull" json:"clientId"`
+	Role      string    `bun:"role,notnull" json:"role"`
+	CreatedAt time.Time `bun:"created_at," json:"createdAt"`
 }

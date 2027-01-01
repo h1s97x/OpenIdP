@@ -106,6 +106,10 @@ func providerFriendlyHint(prov *models.OAuthProvider) string {
 // GET /api/login/provider/{type}/authorize — 发起第三方授权（前端内部跳转，非三方回调）
 func (h *Handler) handleProviderAuthorize(w http.ResponseWriter, r *http.Request) {
 	providerType := providerTypeFromPath(r.URL.Path)
+	if providerType == externalIdPProviderType {
+		h.handleExternalIdPAuthorize(w, r)
+		return
+	}
 	p, ok := h.resolveProvider(providerType)
 	if !ok {
 		http.Error(w, "unknown provider", http.StatusNotFound)
@@ -164,6 +168,10 @@ func (h *Handler) oauthStateBinding(r *http.Request) string {
 // GET /callback/{type} — 第三方授权回调
 func (h *Handler) handleProviderCallback(w http.ResponseWriter, r *http.Request) {
 	providerType := providerTypeFromPath(r.URL.Path)
+	if providerType == externalIdPProviderType {
+		h.handleExternalIdPCallback(w, r)
+		return
+	}
 	p, ok := h.resolveProvider(providerType)
 	if !ok {
 		http.Error(w, "unknown provider", http.StatusNotFound)
