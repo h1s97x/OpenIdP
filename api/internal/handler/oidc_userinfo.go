@@ -47,6 +47,9 @@ func (h *Handler) HandleUserInfo(w http.ResponseWriter, r *http.Request) {
 		// 未验证的手机号不可信：按 OIDC 标准附带 phone_number_verified。
 		claims["phone_number_verified"] = u.PhoneVerified
 	}
+	if groups := h.groupsForUser(r.Context(), u.ID, tok.ClientID); len(groups) > 0 {
+		claims[h.groupsClaimName()] = groups
+	}
 	writeJSON(w, 200, claims)
 }
 

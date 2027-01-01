@@ -171,6 +171,10 @@ func Migrate(ctx context.Context, db *bun.DB) error {
 		(*models.DataCleanupSetting)(nil),
 		(*models.DeviceAuthorization)(nil),
 		(*models.OAuthScope)(nil),
+		(*models.ExternalIdP)(nil),
+		(*models.Group)(nil),
+		(*models.GroupMember)(nil),
+		(*models.GroupRoleMapping)(nil),
 	}
 	for _, m := range models {
 		if _, err := db.NewCreateTable().Model(m).IfNotExists().Exec(ctx); err != nil {
@@ -349,6 +353,11 @@ var indexMigrations = []indexMigration{
 	// verification_codes：验证码校验与冷却判定（按邮箱 + 用途取最新一条）。
 	{"idx_verif_codes_email_purpose", "verification_codes", "email, purpose", false},
 	{"idx_mfa_challenges_expires", "mfa_challenges", "expires_at", false},
+	// group_members：按用户查所在组、组内成员列表 / 去重。
+	{"idx_group_members_user", "group_members", "user_id", false},
+	{"idx_group_members_group_user", "group_members", "group_id, user_id", true},
+	// group_role_mappings：按应用查组→角色映射（同一应用同组唯一）。
+	{"idx_group_role_mappings_client_group", "group_role_mappings", "client_id, group_id", true},
 	// devices：设备列表与登录时的设备匹配（唯一索引同时防止同一用户重复建档）。
 	{"idx_devices_user_device", "devices", "user_id, device_id", true},
 	// trusted_devices：登录时按设备 Cookie 匹配可信设备。
@@ -509,6 +518,8 @@ var columnMigrations = []columnMigration{
 	{table: "tokens", column: "replaced_by", typeSQLitePG: "varchar", typeMySQL: "varchar(64)"},
 	// users：手机号验证状态（手机号由用户自填，需短信验证后才可信）。
 	{table: "users", column: "phone_verified", typeSQLitePG: "boolean", typeMySQL: "boolean"},
+	// users：管理员停用账号标记（停用后禁止登录，含上游 SSO）。
+	{table: "users", column: "disabled", typeSQLitePG: "boolean", typeMySQL: "boolean"},
 	// security_policies：是否允许用户自助添加手机号。
 	// 默认 true 与存量行为一致（老库升级后手机号入口不会凭空消失），
 	// 需要关闭时由管理员在「安全策略」里显式关掉。

@@ -209,6 +209,16 @@ type Config struct {
 	// ---- Extended: Webhook 通知 - WebhookURLs 逗号分隔的接收端点；WebhookSecret 用于签名。 ----
 	WebhookURLs   []string
 	WebhookSecret string
+
+	// ---- Extended: SSO broker ----
+	// GroupsClaimName 是签发给下游应用的组 claims 字段名（默认 groups）。
+	GroupsClaimName string
+	// 企业 SSO（上游 OIDC IdP）的环境变量覆盖项（非空时优先于管理后台配置）。
+	// 便于容器化部署 / 密钥注入；常规配置也可在管理后台维护。
+	UpstreamIdPIssuerURL    string
+	UpstreamIdPClientID     string
+	UpstreamIdPClientSecret string
+	UpstreamIdPDisplayName  string
 }
 
 // FromEnv builds a Config from the environment.
@@ -321,8 +331,13 @@ func FromEnv() *Config {
 		StorageS3Secret:        env("STORAGE_S3_SECRET"),
 		StorageS3PublicBaseURL: env("STORAGE_S3_PUBLIC_BASE_URL"),
 
-		WebhookURLs:   splitCSV(env("WEBHOOK_URLS")),
-		WebhookSecret: env("WEBHOOK_SECRET"),
+		WebhookURLs:             splitCSV(env("WEBHOOK_URLS")),
+		WebhookSecret:           env("WEBHOOK_SECRET"),
+		GroupsClaimName:         envOr("GROUPS_CLAIM", "groups"),
+		UpstreamIdPIssuerURL:    env("UPSTREAM_OIDC_ISSUER_URL"),
+		UpstreamIdPClientID:     env("UPSTREAM_OIDC_CLIENT_ID"),
+		UpstreamIdPClientSecret: env("UPSTREAM_OIDC_CLIENT_SECRET"),
+		UpstreamIdPDisplayName:  env("UPSTREAM_OIDC_DISPLAY_NAME"),
 	}
 	// CaptchaProvider 未显式指定时：两者都配置优先 turnstile，仅其一则用其本身。
 	if c.CaptchaProvider == "" {

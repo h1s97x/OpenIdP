@@ -268,6 +268,9 @@ func (h *Handler) issueTokens(w http.ResponseWriter, r *http.Request, client *mo
 		// 仅当通过短信验证码确认归属后才为 true，第三方据此判断号码是否可信。
 		claims["phone_number_verified"] = u.PhoneVerified
 	}
+	if groups := h.groupsForUser(r.Context(), u.ID, client.ID); len(groups) > 0 {
+		claims[h.groupsClaimName()] = groups
+	}
 	idToken, err := h.oidc.provider.SignIDToken(h.issuer(r), u.Subject, client.ID, nonce, claims, time.Hour)
 	if err != nil {
 		writeJSON(w, 500, map[string]any{"error": "server_error", "error_description": "令牌签发失败"})

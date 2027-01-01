@@ -62,6 +62,7 @@ func (h *Handler) handleAdminUpdateUser(w http.ResponseWriter, r *http.Request) 
 		IsAdmin     *bool   `json:"isAdmin"`
 		DisplayName *string `json:"displayName"`
 		Email       *string `json:"email"`
+		Disabled    *bool   `json:"disabled"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -72,6 +73,13 @@ func (h *Handler) handleAdminUpdateUser(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 		u.IsAdmin = *req.IsAdmin
+	}
+	if req.Disabled != nil {
+		if id == admin.ID && *req.Disabled {
+			fail(w, r, http.StatusBadRequest, "admin.self_disable", "不能停用自己的账号")
+			return
+		}
+		u.Disabled = *req.Disabled
 	}
 	if req.DisplayName != nil {
 		u.DisplayName = *req.DisplayName
@@ -106,6 +114,9 @@ func (h *Handler) handleAdminUpdateUser(w http.ResponseWriter, r *http.Request) 
 	}
 	if req.Email != nil {
 		changes = append(changes, "邮箱")
+	}
+	if req.Disabled != nil {
+		changes = append(changes, "账号停用状态")
 	}
 	if len(changes) > 0 {
 		h.logEvent(r, admin.ID, &models.Event{

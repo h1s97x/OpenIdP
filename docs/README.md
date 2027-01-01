@@ -22,6 +22,7 @@ Go 后端内嵌 React SPA，单容器单端口即可跑起完整的 OIDC/OAuth2 
 | [08-deployment.md](./08-deployment.md) | 构建、运行、Docker、环境变量、反向代理、排障 |
 | [09-security.md](./09-security.md) | 安全设计要点（会话、CSRF、限流、加密、防爆破） |
 | [10-glossary.md](./10-glossary.md) | 术语表与常见问答 |
+| [11-sso-broker.md](./11-sso-broker.md) | 作为上游 SSO 代理（Broker）的部署、配置、组 claims 与典型示例 |
 
 ---
 
