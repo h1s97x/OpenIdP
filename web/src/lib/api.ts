@@ -5,6 +5,8 @@ import type {
   AdminSmsPayload,
   AdminCreateUserPayload,
   AdminDataCleanupPayload,
+  AdminExternalIdPPayload,
+  AdminGroupPayload,
   AdminLocationPayload,
   AdminMailPayload,
   AdminMailTestPayload,
@@ -378,6 +380,29 @@ export const api = {
   adminRotateOAuthClientSecret: <T = unknown>(id: string) => request<T>(`${API}/admin/oauth-clients/${encodeURIComponent(id)}/secret`, { method: 'POST' }),
   adminDeleteOAuthClient: <T = unknown>(id: string) => request<T>(`${API}/admin/oauth-clients/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   adminOAuthProviders: <T = unknown>() => request<T>(`${API}/admin/oauth-providers`),
+  adminExternalIdP: <T = unknown>() => request<T>(`${API}/admin/external-idp`),
+  adminUpdateExternalIdP: <T = unknown>(body: AdminExternalIdPPayload) =>
+    request<T>(`${API}/admin/external-idp`, { method: 'PUT', body }),
+  adminGroups: <T = unknown>() => request<T>(`${API}/admin/groups`),
+  adminCreateGroup: <T = unknown>(body: AdminGroupPayload) =>
+    request<T>(`${API}/admin/groups`, { method: 'POST', body }),
+  adminUpdateGroup: <T = unknown>(id: number, body: AdminGroupPayload) =>
+    request<T>(`${API}/admin/groups/${id}`, { method: 'PATCH', body }),
+  adminDeleteGroup: <T = unknown>(id: number) =>
+    request<T>(`${API}/admin/groups/${id}`, { method: 'DELETE' }),
+  adminGroupMembers: <T = unknown>(id: number) =>
+    request<T>(`${API}/admin/groups/${id}/members`),
+  adminAddGroupMember: <T = unknown>(id: number, body: { userId?: number; username?: string }) =>
+    request<T>(`${API}/admin/groups/${id}/members`, { method: 'POST', body }),
+  adminRemoveGroupMember: <T = unknown>(id: number, userId: number) =>
+    request<T>(`${API}/admin/groups/${id}/members/${userId}`, { method: 'DELETE' }),
+  adminClientGroupMappings: <T = unknown>(clientId: string) =>
+    request<T>(`${API}/admin/oauth-clients/${encodeURIComponent(clientId)}/group-mappings`),
+  adminUpdateClientGroupMappings: <T = unknown>(clientId: string, mappings: { groupId: number; role: string }[]) =>
+    request<T>(`${API}/admin/oauth-clients/${encodeURIComponent(clientId)}/group-mappings`, {
+      method: 'PUT',
+      body: { mappings },
+    }),
   adminProxy: <T = unknown>() => request<T>(`${API}/admin/proxy`),
   adminUpdateProxy: <T = unknown>(body: AdminProxyPayload) => request<T>(`${API}/admin/proxy`, { method: 'PATCH', body }),
   adminTestProxy: <T = unknown>(body: { target?: string } = {}) => request<T>(`${API}/admin/proxy/test`, { method: 'POST', body }),

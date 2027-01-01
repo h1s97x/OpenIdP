@@ -16,7 +16,7 @@
 // notifications）通过 SECTION_ALIASES 归一化到新位置，已存在的书签与外部链接不会失效。
 import {
   Store, ShieldCheck, Globe, AppWindow, MessagesSquare,
-  FileClock, Network,
+  FileClock, Network, Building2, Users,
 } from 'lucide-react'
 
 // ---- 子页签 ----
@@ -58,6 +58,8 @@ export const SETTINGS_SECTIONS = [
   { key: 'brand', labelKey: 'admin.settings.tab.brand', icon: Store },
   { key: 'security', labelKey: 'admin.settings.tab.securityGroup', icon: ShieldCheck, tabs: SECURITY_TABS },
   { key: 'providers', labelKey: 'admin.settings.tab.providers', icon: Globe },
+  { key: 'sso', labelKey: 'admin.settings.tab.sso', icon: Building2 },
+  { key: 'groups', labelKey: 'admin.settings.tab.groups', icon: Users },
   { key: 'apps', labelKey: 'admin.settings.tab.apps', icon: AppWindow },
   { key: 'messaging', labelKey: 'admin.settings.tab.messaging', icon: MessagesSquare, tabs: MESSAGING_TABS },
   { key: 'proxy', labelKey: 'admin.settings.tab.proxy', icon: Network },

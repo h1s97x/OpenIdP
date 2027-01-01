@@ -142,6 +142,77 @@ export interface AdminOAuthProviderPayload {
   [key: string]: unknown
 }
 
+export interface AdminExternalIdPPayload {
+  enabled?: boolean
+  displayName?: string
+  logoUrl?: string
+  issuerUrl?: string
+  clientId?: string
+  clientSecret?: string
+  authMethod?: string
+  scopes?: string[]
+  usernameClaim?: string
+  emailClaim?: string
+  nameClaim?: string
+  groupsClaim?: string
+  autoProvision?: boolean
+  useProxy?: boolean
+  [key: string]: unknown
+}
+
+export interface AdminExternalIdPState {
+  id?: number
+  enabled: boolean
+  displayName: string
+  logoUrl: string
+  issuerUrl: string
+  discoveryUrl?: string
+  clientId: string
+  authMethod: string
+  scopes: string[]
+  usernameClaim: string
+  emailClaim: string
+  nameClaim: string
+  groupsClaim: string
+  autoProvision: boolean
+  useProxy: boolean
+  secretSet: boolean
+  ready: boolean
+  callbackUrl: string
+  envOverride?: { issuerUrl?: boolean; clientId?: boolean; clientSecret?: boolean }
+}
+
+export interface AdminGroup {
+  id: number
+  name: string
+  displayName?: string
+  description?: string
+  memberCount?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface AdminGroupPayload {
+  name?: string
+  displayName?: string
+  description?: string
+}
+
+export interface AdminGroupMember {
+  userId: number
+  username: string
+  displayName?: string
+  email?: string
+  createdAt?: string
+}
+
+export interface AdminGroupRoleMapping {
+  groupId: number
+  role: string
+  groupName?: string
+  displayName?: string
+}
+
 export interface AdminProxyPayload {
   protocol?: string
   host?: string

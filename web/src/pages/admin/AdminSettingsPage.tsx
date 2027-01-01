@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 // 「应用管理」已并入系统设置：独立页面移除后，这里复用其分区组件。
 import { AppsSection } from './AdminAppsPage'
+import { ExternalIdPSection } from './AdminSSOPage'
+import { GroupsSection } from './AdminGroupsPage'
 import {
   SECURITY_TABS, MESSAGING_TABS, OPS_TABS, resolveSettingsLocation, settingsSectionPath,
   type SectionTab,
@@ -136,6 +138,12 @@ export function AdminSettingsPage() {
       </div>
       <div className={active === 'providers' ? '' : 'hidden'}>
         <ProvidersSection />
+      </div>
+      <div className={active === 'sso' ? '' : 'hidden'}>
+        <ExternalIdPSection />
+      </div>
+      <div className={active === 'groups' ? '' : 'hidden'}>
+        <GroupsSection />
       </div>
       <div className={active === 'apps' ? '' : 'hidden'}>
         <AppsSection />
